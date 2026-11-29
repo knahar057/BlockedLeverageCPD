@@ -17,7 +17,7 @@ figure_dir = joinpath(
     "figures",
 )
 
-function make_data(elt, ids, bad, r, n, rep =20)
+function make_data(elt, ids, bad, r, n, samples, rep =20)
     name = "$(n)"
     cpd_exact = ITensorCPD.random_CPD(zeros(ids...), r);
     if n != 0
@@ -35,7 +35,6 @@ function make_data(elt, ids, bad, r, n, rep =20)
 
 
     verbose= true
-    samples = [400,500,600,800,1000,1200,1500,2000,2500,3000,3500,4000]
 
     lev_error_mat1 = Matrix{Float64}(undef, 20, length(samples))
     lev_error_mat5 = Matrix{Float64}(undef, 20, length(samples))
@@ -126,7 +125,7 @@ function make_figs(elt, ids, bad, r, n, rep =20)
         plot!(samples, err_leverages[i], marker=marker, label="Block Size: $(b)"; ms,lw, alpha =0.8)
     end
     plot!(
-    xticks=samples[1]:samples[1]:samples[end],
+    # xticks=samples[1]:samples[1]:samples[end],
     yrange= ids[1] == 400 ? [0.7,1.0] : [0.9,1.01],
     yticks=0.0:0.05:1.0,
     legendfontsize=10,
@@ -167,10 +166,10 @@ function make_figs(elt, ids, bad, r, n, rep =20)
         mid = (mn[i] .+ mx[i]) ./ 2
         plot!(samples, mid, ribbon = w , 
         fillalpha = 0.35, marker=marker, color=palette(:default)[i+1],
-        label = "Block Sampled ALS"; lw,ms)
+        label = "Block Size: $(blocks[i])"; lw,ms)
     end
     plot!(
-    xticks=samples[1]:samples[1]:samples[end],
+    #xticks=samples[1]:samples[1]:samples[end],
     yrange= ids[1] == 400 ? [0.3,1.0] : [0.5,1.01],
     yticks=0.0:0.1:1.0,
     legendfontsize=10,
@@ -208,17 +207,17 @@ function make_figs(elt, ids, bad, r, n, rep =20)
     bs_10 = filter(row -> row.method == "Block Size 10", df)
     bs_50 = filter(row -> row.method == "Block Size 20", df)
 
-    p = @df bs_1 boxplot(:sample, :error, side=:left, label="Block Size 1", color=:blue, alpha=0.4)
-    @df bs_5 boxplot!(:sample, :error, side=:left, label="Block Size 5", color=:red,alpha=0.4)
-    @df bs_10 boxplot!(:sample, :error, side=:left, label="Block Size 10", color=:orange,alpha=0.4)
-    @df bs_50 boxplot!(:sample, :error, side=:left, label="Block Size 20", color=:green,alpha=0.4)
-    p2 = plot!(samples, direct_error .* ones(length(samples)), ls=:dot, label="Standard ALS"; markersize=ms, lw)
+    p = @df bs_1 boxplot(:sample, :error, side=:left, label="Block Size: 1", color=:blue, alpha=0.4)
+    @df bs_5 boxplot!(:sample, :error, side=:left, label="Block Size: 5", color=:red,alpha=0.4)
+    @df bs_10 boxplot!(:sample, :error, side=:left, label="Block Size: 10", color=:orange,alpha=0.4)
+    @df bs_50 boxplot!(:sample, :error, side=:left, label="Block Size: 20", color=:green,alpha=0.4)
+    #p2 = plot!(samples, direct_error .* ones(length(samples)), ls=:dot, label="Standard ALS"; markersize=ms, lw)
     xlabel!("Number of Samples")
     ylabel!("Distribution of Fits")
     title!("Distribution of CPD Fits\n$(ll)")
     plot!(legend=ids[1] == 400 ? :topleft : :bottomright,
-    yticks=[0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0], 
-    yrange=ids[1] == 400 ? [0.3,1.01] : [0.5, 1.01])
+    yticks=[0.0,0.2,0.4,0.6,0.8,1.0], 
+    yrange=ids[1] == 400 ? [0.0,1.01] : [0.0, 1.01])
     plot!(legendfontsize=10,
     xtickfontsize=9,
     ytickfontsize=9,
@@ -232,12 +231,36 @@ function make_figs(elt, ids, bad, r, n, rep =20)
         ),
     )
 
+    p = @df bs_1 violin(:sample, :error, side=:left, label="Block Size: 1", color=:blue, alpha=0.4)
+    @df bs_5 violin!(:sample, :error, side=:left, label="Block Size: 5", color=:red,alpha=0.4)
+    @df bs_10 violin!(:sample, :error, side=:left, label="Block Size: 10", color=:orange,alpha=0.4)
+    @df bs_50 violin!(:sample, :error, side=:left, label="Block Size: 20", color=:green,alpha=0.4)
+    #p2 = plot!(samples, direct_error .* ones(length(samples)), ls=:dot, label="Standard ALS"; markersize=ms, lw)
+    xlabel!("Number of Samples")
+    ylabel!("Distribution of Fits")
+    title!("Distribution of CPD Fits\n$(ll)")
+    plot!(legend=ids[1] == 400 ? :topleft : :bottomright,
+    yticks=[0.0,0.2,0.4,0.6,0.8,1.0], 
+    yrange=ids[1] == 400 ? [0.0,1.01] : [0.0, 1.01])
+    plot!(legendfontsize=10,
+    xtickfontsize=9,
+    ytickfontsize=9,
+    legend=:bottomright,
+    labelfontsize=12)
+    savefig(
+        joinpath(
+            figure_dir,
+            "worse_case",
+            "violin_mode_$(name)_rank_$(rk)_modified_test_$(n)_$(ids[1])_$(length(ids)).pdf",
+        ),
+    )
 end
 elt = Float64 
-ids = (90,90,90)
+ids = (90,90,90,90)
 bad = 3
 r = 10
-n = [1,2,3]
+n = [1,2,3,4]
+samples = [50,100,150,200,400,800,1000,1500,2000]
 
-make_data(elt, ids, bad, r, n)
+#make_data(elt, ids, bad, r, n, samples)
 make_figs(elt, ids, bad, r, n)
