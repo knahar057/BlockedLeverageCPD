@@ -146,9 +146,10 @@ savefig(
 
 p_time = plot(
     block_sizes,
-    time_exact .* ones(length(block_sizes)),
+    block_times_mean[1] .* ones(length(block_sizes)),
     linestyle = :dot,
-    label = "Standard ALS";
+    label = "Block-Free Sampling";
+    color=:black,
     lw,ms
 )
 
@@ -187,9 +188,10 @@ savefig(
 
 p_memory = hline(
     block_sizes,
-    [memory_exact],
+    [block_memory_mean[1]],
     linestyle = :dot,
-    label = "Standard ALS";
+    label = "Block-Free Sampling";
+    color=:black,
     lw,ms
 )
 
@@ -209,6 +211,8 @@ plot!(
     legend = :right,
     legendfontsize=10,
     xtickfontsize=9,
+    #yscale=:log10,
+    #yrange=[5 * 10^2,10^5],
     ytickfontsize=9,
     labelfontsize=12,)
 
