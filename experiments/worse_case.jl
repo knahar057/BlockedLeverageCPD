@@ -120,13 +120,12 @@ function make_figs(elt, ids, bad, r, n, rep =20)
     ms = 8
     lw=3
     plt2 = plot(samples, direct_error .* ones(length(samples)), ls=:dot, label="Standard ALS"; markersize=ms, lw)
-    
     for (i,b, marker) in zip(1:length(blocks), blocks,markers)
         plot!(samples, err_leverages[i], marker=marker, label="Block Size: $(b)"; ms,lw, alpha =0.8)
     end
     plot!(
     # xticks=samples[1]:samples[1]:samples[end],
-    yrange= ids[1] == 400 ? [0.7,1.0] : [0.9,1.01],
+    yrange= ids[1] == 400 ? [0.7,1.0] : [0.5,1.05],
     yticks=0.0:0.05:1.0,
     legendfontsize=10,
     xtickfontsize=9,
@@ -134,7 +133,7 @@ function make_figs(elt, ids, bad, r, n, rep =20)
     labelfontsize=12,
     xlabel="Number of Samples",
     ylabel="Fit",
-    title="Accuracy of the Sampled ALS
+    title="Accuracy of Block Sampled CPD
     $(ll)",
     legend=:bottomright,
     )
@@ -155,6 +154,39 @@ function make_figs(elt, ids, bad, r, n, rep =20)
     )
 
 
+    err_leverages = [std.(eachcol(lev_mats[x,:,:])) for x in 1:length(blocks)]
+    markers = [:circle, :cross, :diamond,  :xcross, :utriangle]
+    ms = 8
+    lw=3
+    plot()
+    #plt2 = plot(samples, direct_error .* ones(length(samples)), ls=:dot, label="Standard ALS"; markersize=ms, lw)
+    for (i,b, marker) in zip(1:length(blocks), blocks,markers)
+        plot!(samples, err_leverages[i], marker=marker, 
+        label="Block Size: $(b)"; ms,lw, alpha =0.8, color=palette(:default)[i+1])
+    end
+    plot!(
+    # xticks=samples[1]:samples[1]:samples[end],
+    #yrange= ids[1] == 400 ? [0.7,1.0] : [0.5,1.05],
+    #yticks=0.0:0.05:1.0,
+    legendfontsize=10,
+    xtickfontsize=9,
+    ytickfontsize=9,
+    labelfontsize=12,
+    xlabel="Number of Samples",
+    ylabel="Fit",
+    title="Standard Deviation in Fit
+    $(ll)",
+    legend=:topright,
+    yscale=:log10
+    )
+    savefig(
+        joinpath(
+            figure_dir,
+            "worse_case",
+            "std_mode_$(name)_rank_$(rk)_modified_test_$(n)_$(ids[1])_$(length(ids)).pdf",
+        ),
+    )
+
     #mid = [mean.(eachcol(lev_mats[i,:,:])) for i in 1:4]
     #var = [std.(eachcol(lev_mats[i,:,:])) for i in 1:4]
     mn = [minimum.(eachcol(lev_mats[i,:,:])) for i in 1:4]
@@ -170,8 +202,8 @@ function make_figs(elt, ids, bad, r, n, rep =20)
     end
     plot!(
     #xticks=samples[1]:samples[1]:samples[end],
-    yrange= ids[1] == 400 ? [0.3,1.0] : [0.5,1.01],
-    yticks=0.0:0.1:1.0,
+    yrange= ids[1] == 400 ? [0.3,1.0] : [0.0,1.5],
+    yticks=0.0:0.2:1.0,
     legendfontsize=10,
     xtickfontsize=9,
     ytickfontsize=9,
@@ -180,7 +212,7 @@ function make_figs(elt, ids, bad, r, n, rep =20)
     ylabel="Fit",
     title="Accuracy of the Sampled ALS
     $(ll)",
-    legend=:bottomright
+    legend=ids[1] == 400 ? :topleft : :bottomright,
     )
 
     savefig(
@@ -221,7 +253,7 @@ function make_figs(elt, ids, bad, r, n, rep =20)
     plot!(legendfontsize=10,
     xtickfontsize=9,
     ytickfontsize=9,
-    legend=:bottomright,
+    #legend=:bottomright,
     labelfontsize=12)
     savefig(
         joinpath(
@@ -231,21 +263,21 @@ function make_figs(elt, ids, bad, r, n, rep =20)
         ),
     )
 
-    p = @df bs_1 violin(:sample, :error, side=:left, label="Block Size: 1", color=:blue, alpha=0.4)
-    @df bs_5 violin!(:sample, :error, side=:left, label="Block Size: 5", color=:red,alpha=0.4)
-    @df bs_10 violin!(:sample, :error, side=:left, label="Block Size: 10", color=:orange,alpha=0.4)
-    @df bs_50 violin!(:sample, :error, side=:left, label="Block Size: 20", color=:green,alpha=0.4)
+    p = @df bs_1 violin(:sample, :error, side=:left, label="Block Size: 1", color=:blue, alpha=0.2)
+    @df bs_5 violin!(:sample, :error, side=:left, label="Block Size: 5", color=:red,alpha=0.2)
+    @df bs_10 violin!(:sample, :error, side=:left, label="Block Size: 10", color=:orange,alpha=0.2)
+    @df bs_50 violin!(:sample, :error, side=:left, label="Block Size: 20", color=:green,alpha=0.2)
     #p2 = plot!(samples, direct_error .* ones(length(samples)), ls=:dot, label="Standard ALS"; markersize=ms, lw)
     xlabel!("Number of Samples")
     ylabel!("Distribution of Fits")
     title!("Distribution of CPD Fits\n$(ll)")
-    plot!(legend=ids[1] == 400 ? :topleft : :bottomright,
+    plot!(legend=ids[1] == 400 ? :bottomright : :bottomright,
     yticks=[0.0,0.2,0.4,0.6,0.8,1.0], 
-    yrange=ids[1] == 400 ? [0.0,1.01] : [0.0, 1.01])
-    plot!(legendfontsize=10,
+    yrange=ids[1] == 400 ? [0.0,1.01] : [0.4, 1.01])
+    plot!(legendfontsize=9,
     xtickfontsize=9,
     ytickfontsize=9,
-    legend=:bottomright,
+    #legend=:bottomright,
     labelfontsize=12)
     savefig(
         joinpath(
@@ -255,12 +287,27 @@ function make_figs(elt, ids, bad, r, n, rep =20)
         ),
     )
 end
+
 elt = Float64 
-ids = (90,90,90,90)
 bad = 3
 r = 10
-n = [1,2,3,4]
-samples = [50,100,150,200,400,800,1000,1500,2000]
 
-#make_data(elt, ids, bad, r, n, samples)
+ids = (90,90,90)
+n = [1,2,3]
+samples = [50,100,150,200,400,800,1000,1500,2000,300]
+
+make_data(elt, ids, bad, r, n, samples)
+make_figs(elt, ids, bad, r, n)
+
+ids = (90,90,90,90)
+n = [1,2,3,4]
+
+make_data(elt, ids, bad, r, n, samples)
+make_figs(elt, ids, bad, r, n)
+
+ids = (400,400,400)
+n = [1,2,3]
+
+samples = [50,100,150,200,400,800,1000,1500,2000,3000,4000]
+make_data(elt, ids, bad, r, n, samples)
 make_figs(elt, ids, bad, r, n)
