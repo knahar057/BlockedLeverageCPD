@@ -110,18 +110,27 @@ end
 # ============================================================
 
 markers = [:circle, :cross, :diamond,  :xcross, :utriangle]
+# p_time = plot(
+#     tensor_sizes,
+#     regular_times,
+#     ls=:dot,
+#     label = "Stanard ALS";
+#     lw,ms
+# )
+
 p_time = plot(
     tensor_sizes,
-    regular_times,
+    block_times_mean[:,1],
     ls=:dot,
-    label = "Stanard ALS";
+    label = "Block-Free Sampling";
+    color=:black,
     lw,ms
 )
 
-for (i,block) in enumerate(block_sizes)
+for (i,block) in enumerate(block_sizes[2:end])
     plot!(
         tensor_sizes,
-        block_times_mean[:,i],
+        block_times_mean[:,i+1],
         marker = markers[i],
         label = "Block Size: $(block)",
         ;
@@ -138,8 +147,8 @@ plot!(
     xtickfontsize=9,
     ytickfontsize=9,
     labelfontsize=12,
-    yrange=[10^-1,10^2],
-    yscale=:log10,
+    # yrange=[10^-1,10^2],
+    # yscale=:log10,
     legend=:topleft
 )
 
@@ -204,18 +213,26 @@ savefig(
 # Plot 3: Allocated memory
 # ============================================================
 
+# p_memory = plot(
+#     tensor_sizes,
+#     regular_memory,
+#     ls=:dot,
+#     label = "Standard ALS";
+#     ms,lw
+# )
 p_memory = plot(
     tensor_sizes,
-    regular_memory,
+    block_mem_mean[:,1],
     ls=:dot,
-    label = "Standard ALS";
+    label = "Block-Free Sampling";
+    color=:black,
     ms,lw
 )
 
-for (i, block) in enumerate(block_sizes)
+for (i, block) in enumerate(block_sizes[2:end])
     plot!(
         tensor_sizes,
-        block_mem_mean[:,i],
+        block_mem_mean[:,i+1],
         marker = markers[i],
         label = "Block Size: $(block)";
         ms,lw
