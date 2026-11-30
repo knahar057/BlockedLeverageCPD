@@ -9,8 +9,8 @@ using JLD2, StatsBase
 # ============================================================
 
 #results_file = "coil_fixed_block_increase_sample.jld2"
-#results_file = "coil_fixed_sample_increase_block.jld2"
-results_file = "coil_variance.jld2"
+results_file = "coil_fixed_sample_increase_block.jld2"
+#results_file = "coil_variance.jld2"
 #results_file = "coil_fixed_block_sample_scaling.jld2"
 
 
@@ -110,31 +110,44 @@ elseif results_file == "coil_fixed_sample_increase_block.jld2"
     ms=7
 
     plot((1 .- times[1,:] ./ times[1,1]) .* 100, marker=:circle,
-    label="500 Samples";ms,lw)
-    plot!((1 .- times[2,:] ./ times[2,1]) .* 100, marker=:circle,
     label="1000 Samples";ms,lw)
-    plot!((1 .- times[3,:] ./ times[3,1]) .* 100, 
-    marker=:circle, label="2000 Samples"; lw,ms)
-    plot!((1 .- times[4,:] ./ times[4,1]) .* 100, 
-    marker=:circle, label="4000 Samples"; lw,ms)
+    # plot!((1 .- times[2,:] ./ times[2,1]) .* 100, marker=:circle,
+    # label="1000 Samples";ms,lw)
+    # plot!((1 .- times[3,:] ./ times[3,1]) .* 100, 
+    # marker=:circle, label="2000 Samples"; lw,ms)
+    # plot!((1 .- times[4,:] ./ times[4,1]) .* 100, 
+    # marker=:circle, label="4000 Samples"; lw,ms)
     plot!(
         legend=:bottomright, label=nothing, 
     ylabel="Percent Time Reduction", xlabel="Block Size",  
-    title="Acceleration from Block Sampling"
+    title="Cost Reduction over Block-Free Sampled ALS"
+    # Acceleration from Block Sampling"
     )
-    savefig("$(@__DIR__)/../plots/coil/$(imgs)_images/block_time_acceleration_multiple.pdf")
+    savefig(
+    joinpath(
+        figure_dir,
+        "block_time_acceleration.pdf",
+        ),
+    )
+    # savefig("$(@__DIR__)/../plots/coil/block_time_acceleration.pdf")
 
-    plot(fits[1,:] ./ fits[1,1] .* 100, marker=:circle, label="500 Samples"; lw,ms) 
-    plot!(fits[2,:] ./ fits[2,1] .* 100, marker=:circle, label="1000 Samples"; lw,ms) 
-    plot!(fits[3,:] ./ fits[3,1] .* 100, marker=:circle, label="2000 Samples"; lw,ms) 
-    plot!(fits[4,:] ./ fits[4,1] .* 100, marker=:circle, label="4000 Samples"; lw,ms) 
+    plot(fits[1,:] ./ fits[1,1] .* 100, marker=:circle, label="1000 Samples"; lw,ms) 
+    # plot!(fits[2,:] ./ fits[2,1] .* 100, marker=:circle, label="1000 Samples"; lw,ms) 
+    # plot!(fits[3,:] ./ fits[3,1] .* 100, marker=:circle, label="2000 Samples"; lw,ms) 
+    # plot!(fits[4,:] ./ fits[4,1] .* 100, marker=:circle, label="4000 Samples"; lw,ms) 
     plot!(legend=:bottomleft, label=nothing, 
-    ylabel="Relative Accuracy of L2 Fit", 
+    ylabel="Relative Fit", 
     xlabel="Block Size", 
     color=:red,
     lw=4, ms=7, 
-    title="Error Associated with Block Sampling")
-    savefig("$(@__DIR__)/../plots/coil/$(imgs)_images/block_error_multiple.pdf")
+    title="CPD Fit Relative to the Block-Free Sampled ALS")
+    savefig(
+    joinpath(
+        figure_dir,
+        "block_error.pdf",
+        ),
+    )
+    # savefig("$(@__DIR__)/../plots/coil/block_error.pdf")
 elseif results_file == "coil_fixed_block_increase_sample.jld2"
     times = data["times"]
     fits = data["fits"]
