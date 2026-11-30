@@ -105,12 +105,13 @@ if results_file == "coil_variance.jld2"
 elseif results_file == "coil_fixed_sample_increase_block.jld2"
     times = data["times"]
     fits = data["fits"]
+    samples = data["samples"]
     
     lw=4
     ms=7
 
     plot((1 .- times[1,:] ./ times[1,1]) .* 100, marker=:circle,
-    label="1000 Samples";ms,lw)
+    label="$(samples[1]) Samples";ms,lw)
     # plot!((1 .- times[2,:] ./ times[2,1]) .* 100, marker=:circle,
     # label="1000 Samples";ms,lw)
     # plot!((1 .- times[3,:] ./ times[3,1]) .* 100, 
@@ -131,7 +132,7 @@ elseif results_file == "coil_fixed_sample_increase_block.jld2"
     )
     # savefig("$(@__DIR__)/../plots/coil/block_time_acceleration.pdf")
 
-    plot(fits[1,:] ./ fits[1,1] .* 100, marker=:circle, label="1000 Samples"; lw,ms) 
+    plot(fits[1,:] ./ fits[1,1] .* 100, marker=:circle, label="$(samples[1]) Samples"; lw,ms) 
     # plot!(fits[2,:] ./ fits[2,1] .* 100, marker=:circle, label="1000 Samples"; lw,ms) 
     # plot!(fits[3,:] ./ fits[3,1] .* 100, marker=:circle, label="2000 Samples"; lw,ms) 
     # plot!(fits[4,:] ./ fits[4,1] .* 100, marker=:circle, label="4000 Samples"; lw,ms) 
