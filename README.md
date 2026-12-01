@@ -23,20 +23,49 @@ BlockedLeverageCPD/
 │
 ├── src/
 │   └── blocked_cpd.jl
+│   └── single_solve.jl
 │
 ├── experiments/
+│   ├── coil/
+│   |    ├── fixed_block_increase_sample.jl
+│   |    ├── fixed_sample_increase_block.jl
+│   |    ├── LS_variance_test.jl
+│   |    ├── read_coil_data.jl
+│   |    └── read_coil.jl
 │   ├── miranda.jl
 │   ├── miranda_scaling.jl
 │   ├── chicago.jl
 │   ├── plot_results.jl
-│   └── plot_scaling_results.jl
+│   ├── plot_scaling_results.jl
+│   └── worse_case.jl
 │
 ├── results/
 │   ├── miranda_results.csv
+│   ├── coil_fixed_block_increase_sample.jld2
+│   ├── coil_fixed_block_sample_scaling.jld2
+│   ├── coil_fixed_sample_increase_block.jld2
+│   ├── coil_variance.jld2
+│   ├── worse_case_90_3.jld2
+│   ├── worse_case_90_4.jld2
+│   ├── worse_case_400_3.jld2
 │   ├── miranda_scaling_results.csv
 │   └── chicago_results.csv
 │
 └── figures/
+│   ├── coil/
+│   |    ├── block_coild_data.pdf
+│   |    ├── block_coil_time_data.pdf
+│   |    ├── block_dev_loss.pdf
+│   |    ├── block_dev_rel_std.pdf
+│   |    ├── block_error.pdf
+│   |    └── block_time_acceleration.pdf
+│   ├── worse_case/
+│   |    ├── mode_[1, 2, 3, 4]_rank_10_modified_test_F64_90_4.pdf
+│   |    ├── mode_[1, 2, 3]_rank_10_modified_test_F64_90_3.pdf
+│   |    ├── mode_[1, 2, 3]_rank_10_modified_test_F64_400_3.pdf
+│   |    ├── violin_mode_[1, 2, 3, 4]_rank_10_modified_test_F64_90_4.pdf
+│   |    ├── violin_mode_[1, 2, 3]_rank_10_modified_test_F64_90_3.pdf
+│   |    └── violin_mode_[1, 2, 3]_rank_10_modified_test_F64_400_3.pdf
     ├── miranda_fit.pdf
     ├── miranda_time.pdf
     ├── miranda_memory.pdf

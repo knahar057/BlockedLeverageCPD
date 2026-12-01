@@ -153,76 +153,6 @@ function make_figs(elt, ids, bad, r, n, rep =20)
         ),
     )
 
-
-    err_leverages = [std.(eachcol(lev_mats[x,:,:])) for x in 1:length(blocks)]
-    markers = [:circle, :cross, :diamond,  :xcross, :utriangle]
-    ms = 8
-    lw=3
-    plot()
-    #plt2 = plot(samples, direct_error .* ones(length(samples)), ls=:dot, label="Standard ALS"; markersize=ms, lw)
-    for (i,b, marker) in zip(1:length(blocks), blocks,markers)
-        plot!(samples, err_leverages[i], marker=marker, 
-        label="Block Size: $(b)"; ms,lw, alpha =0.8, color=palette(:default)[i+1])
-    end
-    plot!(
-    # xticks=samples[1]:samples[1]:samples[end],
-    #yrange= ids[1] == 400 ? [0.7,1.0] : [0.5,1.05],
-    #yticks=0.0:0.05:1.0,
-    legendfontsize=10,
-    xtickfontsize=9,
-    ytickfontsize=9,
-    labelfontsize=12,
-    xlabel="Number of Samples",
-    ylabel="Fit",
-    title="Standard Deviation in Fit
-    $(ll)",
-    legend=:topright,
-    yscale=:log10
-    )
-    savefig(
-        joinpath(
-            figure_dir,
-            "worse_case",
-            "std_mode_$(name)_rank_$(rk)_modified_test_$(n)_$(ids[1])_$(length(ids)).pdf",
-        ),
-    )
-
-    #mid = [mean.(eachcol(lev_mats[i,:,:])) for i in 1:4]
-    #var = [std.(eachcol(lev_mats[i,:,:])) for i in 1:4]
-    mn = [minimum.(eachcol(lev_mats[i,:,:])) for i in 1:4]
-    mx = [maximum.(eachcol(lev_mats[i,:,:])) for i in 1:4]
-    plot()
-    plt2 = plot(samples, direct_error .* ones(length(samples)), ls=:dot, label="Standard ALS"; markersize=ms, lw)
-    for (marker,i) in zip(markers, 1:4)
-        w = (mn[i] .- mx[i]) ./ 2     #the vertical deviation around the means
-        mid = (mn[i] .+ mx[i]) ./ 2
-        plot!(samples, mid, ribbon = w , 
-        fillalpha = 0.35, marker=marker, color=palette(:default)[i+1],
-        label = "Block Size: $(blocks[i])"; lw,ms)
-    end
-    plot!(
-    #xticks=samples[1]:samples[1]:samples[end],
-    yrange= ids[1] == 400 ? [0.3,1.0] : [0.0,1.5],
-    yticks=0.0:0.2:1.0,
-    legendfontsize=10,
-    xtickfontsize=9,
-    ytickfontsize=9,
-    labelfontsize=12,
-    xlabel="Number of Samples",
-    ylabel="Fit",
-    title="Accuracy of the Sampled ALS
-    $(ll)",
-    legend=ids[1] == 400 ? :topleft : :bottomright,
-    )
-
-    savefig(
-        joinpath(
-            figure_dir,
-            "worse_case",
-            "var_mode_$(name)_rank_$(rk)_modified_test_$(n)_$(ids[1])_$(length(ids)).pdf",
-        ),
-    )
-
     df = DataFrame(
         sample = vcat(repeat(samples, inner=rep), repeat(samples, inner=rep), repeat(samples, inner=rep), repeat(samples, inner=rep)),
         method = vcat(fill("Block Size 1", rep*length(samples)),
@@ -238,30 +168,6 @@ function make_figs(elt, ids, bad, r, n, rep =20)
     bs_5 = filter(row -> row.method == "Block Size 5", df)
     bs_10 = filter(row -> row.method == "Block Size 10", df)
     bs_50 = filter(row -> row.method == "Block Size 20", df)
-
-    p = @df bs_1 boxplot(:sample, :error, side=:left, label="Block Size: 1", color=:blue, alpha=0.4)
-    @df bs_5 boxplot!(:sample, :error, side=:left, label="Block Size: 5", color=:red,alpha=0.4)
-    @df bs_10 boxplot!(:sample, :error, side=:left, label="Block Size: 10", color=:orange,alpha=0.4)
-    @df bs_50 boxplot!(:sample, :error, side=:left, label="Block Size: 20", color=:green,alpha=0.4)
-    #p2 = plot!(samples, direct_error .* ones(length(samples)), ls=:dot, label="Standard ALS"; markersize=ms, lw)
-    xlabel!("Number of Samples")
-    ylabel!("Distribution of Fits")
-    title!("Distribution of CPD Fits\n$(ll)")
-    plot!(legend=ids[1] == 400 ? :topleft : :bottomright,
-    yticks=[0.0,0.2,0.4,0.6,0.8,1.0], 
-    yrange=ids[1] == 400 ? [0.0,1.01] : [0.0, 1.01])
-    plot!(legendfontsize=10,
-    xtickfontsize=9,
-    ytickfontsize=9,
-    #legend=:bottomright,
-    labelfontsize=12)
-    savefig(
-        joinpath(
-            figure_dir,
-            "worse_case",
-            "box_mode_$(name)_rank_$(rk)_modified_test_$(n)_$(ids[1])_$(length(ids)).pdf",
-        ),
-    )
 
     p = @df bs_1 violin(:sample, :error, side=:left, label="Block Size: 1", color=:blue, alpha=0.2)
     @df bs_5 violin!(:sample, :error, side=:left, label="Block Size: 5", color=:red,alpha=0.2)

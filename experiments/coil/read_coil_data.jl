@@ -11,7 +11,6 @@ using JLD2, StatsBase
 #results_file = "coil_fixed_block_increase_sample.jld2"
 results_file = "coil_fixed_sample_increase_block.jld2"
 #results_file = "coil_variance.jld2"
-#results_file = "coil_fixed_block_sample_scaling.jld2"
 
 
 # ============================================================
@@ -111,7 +110,9 @@ elseif results_file == "coil_fixed_sample_increase_block.jld2"
     ms=7
 
     plot((1 .- times[1,:] ./ times[1,1]) .* 100, marker=:circle,
-    label="$(samples[1]) Samples";ms,lw)
+    label=nothing;ms,lw)
+    # plot((1 .- times[1,:] ./ times[1,1]) .* 100, marker=:circle,
+    # label="$(samples[1]) Samples";ms,lw)
     # plot!((1 .- times[2,:] ./ times[2,1]) .* 100, marker=:circle,
     # label="1000 Samples";ms,lw)
     # plot!((1 .- times[3,:] ./ times[3,1]) .* 100, 
@@ -132,7 +133,8 @@ elseif results_file == "coil_fixed_sample_increase_block.jld2"
     )
     # savefig("$(@__DIR__)/../plots/coil/block_time_acceleration.pdf")
 
-    plot(fits[1,:] ./ fits[1,1] .* 100, marker=:circle, label="$(samples[1]) Samples"; lw,ms) 
+    plot(fits[1,:] ./ fits[1,1] .* 100, marker=:circle, label=nothing; lw,ms) 
+    #plot(fits[1,:] ./ fits[1,1] .* 100, marker=:circle, label="$(samples[1]) Samples"; lw,ms) 
     # plot!(fits[2,:] ./ fits[2,1] .* 100, marker=:circle, label="1000 Samples"; lw,ms) 
     # plot!(fits[3,:] ./ fits[3,1] .* 100, marker=:circle, label="2000 Samples"; lw,ms) 
     # plot!(fits[4,:] ./ fits[4,1] .* 100, marker=:circle, label="4000 Samples"; lw,ms) 
@@ -196,46 +198,4 @@ elseif results_file == "coil_fixed_block_increase_sample.jld2"
         "block_error.pdf",
         ),
     )
-elseif results_file == "fixed_block_sample_scaling.jld2"
-    jldopen(results_file, "w+") do f
-        f["times"] = times2
-        f["fits"] = fits_scaled
-        f["block_sizes"] = block_sizes
-    end
-
-    ms = 8
-    xdata = sample .* block_sizes[1:end]
-    p = plot(block_sizes[1:end], fits_scaled[1,1] .* ones(length(xdata)), label="Block Size: 1"; lw, marker=:circle, ms=ms)
-    for i in 2:size(fits_scaled)[1]
-        @show i
-        plot!( block_sizes[1:end], fits_scaled[i,:], label="Block Size: $(block_sizes[i])"; lw,  marker=:circle, ms=ms)
-    end
-    plot!(legendcolumns=2,
-    title="Accuracy of Block Sampled CPD\nSamples = $(sample)",
-    xlabel="Factor times Single Block Sample Size",
-    legendfontsize=10,
-    xtickfontsize=9,
-    ytickfontsize=9,
-    labelfontsize=12,
-    yrange=[0.63,0.691],
-    ylabel="Fit")
-    # savefig("$(@__DIR__)/../plots/coil/scaled_block_coil_data_$(sample).pdf")
-
-    lw=2
-    using Plots
-    p = plot(block_sizes[1:end], times2[1][1]/30 * ones(length(block_sizes[1:end])), label="Block Size: 1"; lw, marker=:circle, ms=ms)
-    for i in 2:size(fits_scaled)[1]
-        plot!(block_sizes, times2[i,:] ./ 30, label="Block Size: $(block_sizes[i])"; lw,  marker=:circle, ms=ms)
-    end
-    plot!(legendcolumns=2,
-    title="Time per Iteration of Block Sampled CPD\nSamples = $(sample)",
-    xlabel="Factor times Single Block Sample Size",
-    ylabel="Time per Iteration (s)",
-    yrange=[0.01, 2.3],
-    legendfontsize=10,
-    xtickfontsize=9,
-    ytickfontsize=9,
-    labelfontsize=12,
-    )
-    # savefig("$(@__DIR__)/../plots/coil/scaled_block_coil_time_$(sample).pdf")
 end
