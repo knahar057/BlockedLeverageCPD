@@ -123,7 +123,8 @@ p_time = plot(
     block_times_mean[:,1],
     ls=:dot,
     label = "Block-Free Sampling";
-    color=:black,
+    color=palette(:default)[2],
+    marker = markers[1],
     lw,ms
 )
 
@@ -131,7 +132,8 @@ for (i,block) in enumerate(block_sizes[2:end])
     plot!(
         tensor_sizes,
         block_times_mean[:,i+1],
-        marker = markers[i],
+        marker = markers[i+1],
+        color=palette(:default)[i + 2],
         label = "Block Size: $(block)",
         ;
         lw,ms
@@ -170,7 +172,7 @@ p_fit = plot(
     regular_fits,
     ls=:dot,
     label = "Standard ALS";
-    ms,lw
+    ms,lw=8
 )
 
 for (i,block) in enumerate(block_sizes)
@@ -225,7 +227,8 @@ p_memory = plot(
     block_mem_mean[:,1],
     ls=:dot,
     label = "Block-Free Sampling";
-    color=:black,
+    color=palette(:default)[2],
+    marker = markers[1],
     ms,lw
 )
 
@@ -233,7 +236,8 @@ for (i, block) in enumerate(block_sizes[2:end])
     plot!(
         tensor_sizes,
         block_mem_mean[:,i+1],
-        marker = markers[i],
+        marker = markers[i+1],
+        color=palette(:default)[i + 2],
         label = "Block Size: $(block)";
         ms,lw
     )
